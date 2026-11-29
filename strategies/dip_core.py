@@ -11,7 +11,8 @@ Exakte Nachbildung der freigegebenen Backtest-Regel (r10lib.w_dip, r10d.Wfun, Ru
       beide bestaetigt   -> schwaechstes 1/3, 2.-schwaechstes 2/3
       nur eines          -> max(Slot-Gewicht, 50 %)  (Slotfloor: 1/3 -> 50 %, 2/3 bleibt 2/3)
       keines             -> Cash
-  Mittel ueber alle 51 x 76 x 3 x 3 = 34.884 Varianten; Gesamt = 1/2 Korb A + 1/2 Korb B.
+  Mittel ueber alle Varianten (ab 30.11.2026: 51 x 76 x 3 x 1 = 11.628; bis 30.10.2026: 51 x 76 x 3 x 3 = 34.884);
+  Gesamt = 1/2 Korb A + 1/2 Korb B.
   Kein Vol-Target. Entscheidung am letzten Handelstag des Monats, Handel am 1. Handelstag danach.
 """
 import numpy as np

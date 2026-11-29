@@ -13,14 +13,23 @@
 #  Zeitplan: Signal = Schlusskurse des LETZTEN Handelstags des Monats,
 #            Handel  = 1. Handelstag des Folgemonats (NYSE-Kalender).
 #
-#  Regel je Korb und Variante (S, L, R, G), gemittelt ueber 34.884 Varianten:
-#     Kurz-SMA S = 75..125, Lang-SMA L = 175..250 (1er), Rebound R = 42/50/56 Tage,
-#     Gate G = Kurs > SMA100 / SMA200 / SMA250.
+#  Regel je Korb und Variante (S, L, R, G), gemittelt ueber 11.628 Varianten (ab Monatsentscheidung 30.11.2026):
+#     Kurz-SMA S = 75..125, Lang-SMA L = 200..275 (1er), Rebound R = 42/50/56 Tage,
+#     Gate G = Kurs > SMA200.
+#  Bis zur Entscheidung vom 30.10.2026 (OLD_PARAMS): L = 175..250, Gate SMA100/200/250 (34.884 Varianten).
+#  Festlegung 29.11.2026 (unabhaengige Neuberechnung 2000-2026, Dashboard-Repo studien/STUDIE.md, Abschnitt
+#  "Festlegung 29.11.2026"): volles Raster S-Band x L-Band x Rebound x Gate x Gewichtung (216 Kombinationen, je
+#  5 Entscheidungstage); eine Regel fuer alle Strategien: Plateau = innerhalb 0,01 Sharpe vom besten, gewaehlt wird die
+#  Mitte. S 75-125 und R 42/50/56 klar am besten (unveraendert); Plateau L 200-275/Gate 200, L 200-275/Gate 100/200/250,
+#  L 175-250/Gate 200 -> Mitte L 200-275 mit Gate 200: Sharpe 0,710 statt 0,699, MaxDD -35 % statt -40 %, schwaechste
+#  Phase 0,29 statt 0,26 (nicht signifikant). Gewichtung 1/3-2/3 bleibt (1/2-1/2 gleiche Sharpe, nur weniger
+#  Exposure: CAGR -1,6 Pp., wie beim levGTAA-Tilt eine Rendite-/Risiko-Vorgabe, keine Robustheitsfrage).
+#  Kuenftige Aenderungen muessen statistisch besser sein.
 #     Flop 2 nach SMA_S/SMA_L - 1 (die zwei schwaechsten), bestaetigt wenn
 #     Rebound > 0 UND Gate; beide -> 1/3 (schwaechstes) + 2/3 (2.-schwaechstes);
 #     nur eines -> max(Slot, 50 %); sonst Cash.  Kein Vol-Target.
 #
-#  Backtest 1995+ mit exakt diesen 34.884 Varianten (1er-Schritte), damals TLT-Quote voll in 5x-TLT:
+#  Backtest 1995+ mit den damaligen 34.884 Varianten (L 175-250, Gate 100/200/250, 1er-Schritte), damals TLT-Quote voll in 5x-TLT:
 #     21 Tranchen:          CAGR 19,4 %, MaxDD -47,6 %, Sortino 0,85, z31 2,68, z4 2,01, P(DD<-50 %) 6,1 %, P(DD<-75 %) 0 %
 #     nur letzter Handelstag: CAGR 21,1 %, MaxDD -45,3 %, Sortino 0,88, z31 2,82, z4 2,09, P(DD<-50 %) 11,1 %, P(DD<-75 %) 0,1 %
 #  KEINE ANLAGEBERATUNG.
@@ -45,9 +54,11 @@ BASKETS = [["NASDAQ100", "EM", "TLT_LONG"], ["NASDAQ100", "INDIA", "TLT_LONG"]]
 BASKET_LABELS = ["A: Nasdaq · EM · TLT", "B: Nasdaq · India · TLT"]
 
 SMA_SHORT = list(range(75, 126))        # 51 Laengen
-SMA_LONG = list(range(175, 251))        # 76 Laengen
+SMA_LONG = list(range(200, 276))        # 76 Laengen (ab Monatsentscheidung 30.11.2026; vorher 175..250)
 REBOUND_DAYS = [42, 50, 56]
-GATE_SMA = [100, 200, 250]
+GATE_SMA = [200]                        # ab Monatsentscheidung 30.11.2026 (vorher 100/200/250)
+PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Werte oben (erste Entscheidung 30.11.2026), davor OLD_PARAMS
+OLD_PARAMS = (list(range(175, 251)), [100, 200, 250])   # (SMA_LONG, GATE_SMA) bis zur Entscheidung vom 30.10.2026
 TILT = (1 / 3, 2 / 3)                   # schwaechstes, 2.-schwaechstes; Slotfloor 50 %
 
 

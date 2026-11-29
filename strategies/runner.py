@@ -15,7 +15,7 @@ from . import common as U
 from . import dip_core as DC
 from .constants import (STRAT_NAME, STRAT_LONG, STRAT_KEY, ASSETS, BASKETS, BASKET_LABELS, SMA_SHORT, SMA_LONG,
                         REBOUND_DAYS, GATE_SMA, TILT, GRID_START, HISTORY_START, TRY_COUNT,
-                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS)
+                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS, PARAM_SWITCH, OLD_PARAMS)
 
 STATUS_FILE = f"status_{STRAT_KEY}.json"
 NOTIFY_FILE = f"notify_state_{STRAT_KEY}.json"
@@ -58,8 +58,30 @@ def prepare(raw):
     return grid, P, (not fresh), sorted(set(warns)), fr
 
 
+def params_for(day):
+    """(SMA_LONG, GATE_SMA) fuer eine Entscheidung am Tag `day`: ab PARAM_SWITCH die aktuellen, davor OLD_PARAMS."""
+    return (SMA_LONG, GATE_SMA) if pd.Timestamp(day) >= pd.Timestamp(PARAM_SWITCH) else OLD_PARAMS
+
+
+def gate_for(day):
+    return params_for(day)[1]
+
+
 def compute(P, rows):
-    return DC.dip_weights(P, rows, BASKETS, SMA_SHORT, SMA_LONG, REBOUND_DAYS, GATE_SMA, TILT)
+    """Zielgewichte je Zeile mit den am jeweiligen Tag gueltigen Parametern (Stichtag PARAM_SWITCH)."""
+    rows = np.asarray(rows, int)
+    new = np.asarray(P.index[rows] >= pd.Timestamp(PARAM_SWITCH))
+    W = np.zeros((len(rows), len(P.columns))); info = {}
+    for sel, (Ls, Gs) in ((~new, OLD_PARAMS), (new, (SMA_LONG, GATE_SMA))):
+        if not sel.any():
+            continue
+        Wg, ig = DC.dip_weights(P, rows[sel], BASKETS, SMA_SHORT, Ls, REBOUND_DAYS, Gs, TILT)
+        W[sel] = Wg
+        for k, v in ig.items():
+            if k not in info:
+                info[k] = np.full((len(rows),) + np.asarray(v).shape[1:], np.nan)
+            info[k][sel] = v
+    return W, info
 
 
 def trade_view(w):
@@ -136,8 +158,9 @@ def build_messages(c):
         L += [f"Nächstes Signal: Schluss {U.de_short(c['next_dec'])} → Handel {U.de(c['next_trade'])}"]
     order, rows = _sig_rows(c["info"], c["w"], -1)
     tab = U.table(["Asset", "Rang", "Rebnd", "Gate", "Ziel"], rows, "lrrrr")
-    legend = ["Rang = Ø SMA75–125/SMA175–250 (tiefster = Flop)", "Rebnd = Ø 42/50/56-Tage-Rendite",
-              "Gate = Kurs > SMA100/200/250", "Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)"]
+    legend = [f"Rang = Ø SMA{SMA_SHORT[0]}–{SMA_SHORT[-1]}/SMA{SMA_LONG[0]}–{SMA_LONG[-1]} (tiefster = Flop)",
+              f"Rebnd = Ø {'/'.join(map(str, REBOUND_DAYS))}-Tage-Rendite",
+              f"Gate = Kurs > SMA{'/'.join(map(str, GATE_SMA))}", "Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)"]
     disc = L + ["", f"Signale (1x-Kurse, Stand {U.de_short(c['asof'])}):", "```"] + tab + ["```"] + legend
     ntfy = L + ["", f"Signale (Stand {U.de_short(c['asof'])}):"] + [
         f"{r[0]}: Rang {r[1]}, Rebnd {r[2]}, Gate {r[3]}, Ziel {r[4]}" for r in rows]
@@ -229,7 +252,7 @@ def run_strategy(raw=None, write_files=True):
         "table": {"head": ["Baustein", "Ø Rang", "Rebound", "Gate", "Ziel"],
                   "note": (f"Ø Rang = Mittel SMA_S/SMA_L − 1 über S={SMA_SHORT[0]}–{SMA_SHORT[-1]}, L={SMA_LONG[0]}–{SMA_LONG[-1]} "
                            f"(tiefster = Flop) · Rebound = Ø Rendite über {'/'.join(map(str, REBOUND_DAYS))} Handelstage · "
-                           f"Gate = Kurs > SMA{'/'.join(map(str, GATE_SMA))} (erfüllt/3) · Ziel = Zielquote (alle 3x; Anleihe-Signal TLT, Produkt 3x IEF)"),
+                           f"Gate = Kurs > SMA{'/'.join(map(str, GATE_SMA))} (erfüllt/{len(GATE_SMA)}) · Ziel = Zielquote (alle 3x; Anleihe-Signal TLT, Produkt 3x IEF)"),
                   "rows": [[f"{ASSETS[a]['leverage']}x {ASSETS[a]['short']}", U.num(info["rank"][-1][AL.index(a)]), U.num(info["rebound"][-1][AL.index(a)]),
                             f"{int(info['gates'][-1][AL.index(a)])}/{len(GATE_SMA)}", U.num(w[AL.index(a)], 4)] for a in order],
                   "kinds": ["text", "spct", "spct", "text", "pct1"]},
