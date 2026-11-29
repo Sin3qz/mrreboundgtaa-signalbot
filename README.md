@@ -17,8 +17,12 @@ Die Signalreihen sind **exakt die des Backtests** (p5data.sig_px: `^NDX`, `EEM`,
 EUR-unhedged.
 
 - **Zeitplan:** Signal = Schlusskurse des **letzten Handelstags** des Monats, Handel am **1. Handelstag** des Folgemonats.
-- **Je Korb und Variante** — Kurz-SMA S = 75…125, Lang-SMA L = 175…250 (1er-Schritte), Rebound R = 42/50/56 Handelstage,
-  Gate G = Kurs > SMA100/SMA200/SMA250 → **34.884 Varianten**, gemittelt:
+- **Je Korb und Variante** — Kurz-SMA S = 75…125, Lang-SMA L = 200…275 (1er-Schritte), Rebound R = 42/50/56 Handelstage,
+  Gate G = Kurs > SMA200 → **11.628 Varianten**, gemittelt (ab der Monatsentscheidung zum 30.11.2026, Stichtag `PARAM_SWITCH` = 31.10.2026;
+  die Entscheidung vom 30.10.2026 und alle früheren mit L = 175…250 und Gate SMA100/200/250, 34.884 Varianten).
+  Festlegung 29.11.2026 (unabhängige Neuberechnung, eine Regel für alle Strategien: Plateau innerhalb 0,01 Sharpe vom besten, Mitte des Plateaus;
+  `studien/STUDIE.md` im Dashboard-Repo): S 75–125 und R 42/50/56 klar am besten, L 200–275 mit Gate 200 Mitte des Plateaus
+  (Sharpe 0,710 statt 0,699, MaxDD −35 % statt −40 %, nicht signifikant). Künftige Änderungen müssen statistisch besser sein.
   - Rangwert = SMA_S / SMA_L − 1; **Flop 2** = die zwei schwächsten.
   - bestätigt, wenn Rendite über R Tage > 0 **und** Kurs > SMA_G.
   - beide bestätigt → schwächstes 1/3, zweitschwächstes 2/3; nur eines → max(Slot; 50 %); keines → Cash.
