@@ -7,14 +7,14 @@ Nächstes Signal: Schluss 30.11. → Handel 01.12.2026
 Signale (1x-Kurse, Stand 27.11.):
 ```
 Asset  Rang Rebnd Gate  Ziel
-UST     -2%   +2%  1/3 18.3%
-India   -1%  +14%  3/3     –
-EM      +2%  -14%  0/3     –
-Nasdaq  +4%  -10%  0/3     –
+UST     -2%   +2%  0/1 18.3%
+India   -2%  +14%  1/1     –
+EM      +3%  -14%  0/1     –
+Nasdaq  +5%  -10%  0/1     –
 ```
-Rang = Ø SMA75–125/SMA175–250 (tiefster = Flop)
+Rang = Ø SMA75–125/SMA200–275 (tiefster = Flop)
 Rebnd = Ø 42/50/56-Tage-Rendite
-Gate = Kurs > SMA100/200/250
+Gate = Kurs > SMA200
 Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)
 
 Hebel-ETPs: Pfad-/Emittentenrisiko. KEINE ANLAGEBERATUNG.
