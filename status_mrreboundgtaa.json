@@ -2,19 +2,19 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-11-30T01:51:00.221191+01:00",
+  "updated": "2026-12-01T01:22:05.814338+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-11-27",
+  "asOf": "2026-11-30",
   "needsRetry": false,
   "dataWarnings": [],
-  "decisionDate": "2026-10-30",
-  "tradeDate": "2026-11-02",
-  "nextDecision": "2026-11-30",
-  "nextRebalance": "2026-12-01",
-  "changedToday": false,
-  "changeType": null,
-  "monthlyNotifyToday": false,
+  "decisionDate": "2026-11-30",
+  "tradeDate": "2026-12-01",
+  "nextDecision": "2026-12-31",
+  "nextRebalance": "2027-01-04",
+  "changedToday": true,
+  "changeType": "SWITCH",
+  "monthlyNotifyToday": true,
   "late": false,
   "pendingDecision": null,
   "pendingTrade": null,
@@ -26,46 +26,46 @@
   ],
   "allocation": [
     {
-      "asset": "TLT_LONG",
-      "display": "US-Treasury 7-10y",
-      "weight": 0.183,
+      "asset": "INDIA",
+      "display": "India",
+      "weight": 0.3237,
       "leverage": 3,
-      "product": "WisdomTree US Treasuries 10Y 3x Daily Leveraged",
-      "isin": "IE00BKT09032"
+      "product": "Leverage Shares 3x Long India (INDA)",
+      "isin": "XS2595675302"
     }
   ],
   "signals": {
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "rankValue": 0.052097,
-      "rebound": -0.101026,
+      "rankValue": 0.051,
+      "rebound": -0.088986,
       "gates": 0,
       "target": 0.0
     },
     "EM": {
       "display": "Emerging Markets",
       "leverage": 3,
-      "rankValue": 0.030859,
-      "rebound": -0.14041,
+      "rankValue": 0.02956,
+      "rebound": -0.107258,
       "gates": 0,
       "target": 0.0
     },
     "INDIA": {
       "display": "India",
       "leverage": 3,
-      "rankValue": -0.016851,
-      "rebound": 0.136339,
+      "rankValue": -0.015967,
+      "rebound": 0.128393,
       "gates": 1,
-      "target": 0.0
+      "target": 0.3237
     },
     "TLT_LONG": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "rankValue": -0.024508,
-      "rebound": 0.017326,
+      "rankValue": -0.024521,
+      "rebound": 0.028483,
       "gates": 0,
-      "target": 0.183
+      "target": 0.0
     }
   },
   "table": {
@@ -80,29 +80,29 @@
     "rows": [
       [
         "3x UST",
-        -0.024508,
-        0.017326,
+        -0.024521,
+        0.028483,
         "0/1",
-        0.183
-      ],
-      [
-        "3x India",
-        -0.016851,
-        0.136339,
-        "1/1",
         0.0
       ],
       [
+        "3x India",
+        -0.015967,
+        0.128393,
+        "1/1",
+        0.3237
+      ],
+      [
         "3x EM",
-        0.030859,
-        -0.14041,
+        0.02956,
+        -0.107258,
         "0/1",
         0.0
       ],
       [
         "3x Nasdaq",
-        0.052097,
-        -0.101026,
+        0.051,
+        -0.088986,
         "0/1",
         0.0
       ]
@@ -119,11 +119,6 @@
     "span": "letzte 120 Monatsentscheidungen",
     "what": "welches gehaltene Asset auf Platz 3 von 3 lag (schwächster SMA-Rang = Flop)",
     "items": [
-      {
-        "date": "2016-11-30",
-        "lead": "NASDAQ100",
-        "allocation": "NASDAQ100:0.3356"
-      },
       {
         "date": "2016-12-30",
         "lead": "NASDAQ100",
@@ -718,24 +713,29 @@
         "date": "2026-10-30",
         "lead": "TLT_LONG",
         "allocation": "TLT_LONG:0.183"
+      },
+      {
+        "date": "2026-11-30",
+        "lead": "INDIA",
+        "allocation": "INDIA:0.3237"
       }
     ]
   },
   "freshness": {
     "^NDX": {
-      "last": "2026-11-27",
+      "last": "2026-11-30",
       "fresh": true
     },
     "EEM": {
-      "last": "2026-11-27",
+      "last": "2026-11-30",
       "fresh": true
     },
     "^BSESN": {
-      "last": "2026-11-27",
+      "last": "2026-11-30",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-11-27",
+      "last": "2026-11-30",
       "fresh": true
     }
   },
