@@ -2,10 +2,10 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-12-07T01:41:52.240805+01:00",
+  "updated": "2026-12-08T01:47:29.271037+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-07",
   "needsRetry": false,
   "dataWarnings": [],
   "decisionDate": "2026-11-30",
@@ -38,32 +38,32 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "rankValue": 0.046844,
-      "rebound": -0.10901,
+      "rankValue": 0.045616,
+      "rebound": -0.129457,
       "gates": 0,
       "target": 0.0
     },
     "EM": {
       "display": "Emerging Markets",
       "leverage": 3,
-      "rankValue": 0.024584,
-      "rebound": -0.118299,
+      "rankValue": 0.023169,
+      "rebound": -0.13924,
       "gates": 0,
       "target": 0.0
     },
     "INDIA": {
       "display": "India",
       "leverage": 3,
-      "rankValue": -0.012272,
-      "rebound": 0.130802,
+      "rankValue": -0.011392,
+      "rebound": 0.13765,
       "gates": 1,
       "target": 0.3237
     },
     "TLT_LONG": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "rankValue": -0.024936,
-      "rebound": 0.023971,
+      "rankValue": -0.02498,
+      "rebound": 0.022828,
       "gates": 0,
       "target": 0.0
     }
@@ -80,29 +80,29 @@
     "rows": [
       [
         "3x UST",
-        -0.024936,
-        0.023971,
+        -0.02498,
+        0.022828,
         "0/1",
         0.0
       ],
       [
         "3x India",
-        -0.012272,
-        0.130802,
+        -0.011392,
+        0.13765,
         "1/1",
         0.3237
       ],
       [
         "3x EM",
-        0.024584,
-        -0.118299,
+        0.023169,
+        -0.13924,
         "0/1",
         0.0
       ],
       [
         "3x Nasdaq",
-        0.046844,
-        -0.10901,
+        0.045616,
+        -0.129457,
         "0/1",
         0.0
       ]
@@ -723,19 +723,19 @@
   },
   "freshness": {
     "^NDX": {
-      "last": "2026-12-04",
+      "last": "2026-12-07",
       "fresh": true
     },
     "EEM": {
-      "last": "2026-12-04",
+      "last": "2026-12-07",
       "fresh": true
     },
     "^BSESN": {
-      "last": "2026-12-04",
+      "last": "2026-12-07",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-04",
+      "last": "2026-12-07",
       "fresh": true
     }
   },
