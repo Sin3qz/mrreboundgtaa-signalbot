@@ -21,6 +21,7 @@ Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)
 
 ⚠️ Datenprüfung:
 • EM (EEM): letzter Kurs 14.12.2026 (erwartet 15.12.2026)
+• Nasdaq (^NDX): letzter Kurs 14.12.2026 (erwartet 15.12.2026)
 • UST (TLT): letzter Kurs 14.12.2026 (erwartet 15.12.2026)
 
 Hebel-ETPs: Pfad-/Emittentenrisiko. KEINE ANLAGEBERATUNG.
