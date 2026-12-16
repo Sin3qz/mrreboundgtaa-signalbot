@@ -2,7 +2,7 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-12-16T04:40:32.246919+01:00",
+  "updated": "2026-12-16T05:58:22.917215+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
   "asOf": "2026-12-14",
@@ -734,7 +734,7 @@
       "fresh": false
     },
     "^BSESN": {
-      "last": "2026-12-15",
+      "last": "2026-12-14",
       "fresh": true
     },
     "TLT": {
