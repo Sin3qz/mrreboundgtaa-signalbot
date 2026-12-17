@@ -4,13 +4,13 @@ Ziel seit 01.12.2026 (Signal 30.11.):
 • 67.6%  Cash
 Nächstes Signal: Schluss 31.12. → Handel 04.01.2027
 
-Signale (1x-Kurse, Stand 15.12.):
+Signale (1x-Kurse, Stand 16.12.):
 ```
 Asset  Rang Rebnd Gate  Ziel
-UST     -2%   +6%  1/1     –
-India   -1%  +16%  1/1 32.4%
-EM      +1%  -17%  0/1     –
-Nasdaq  +4%  -16%  0/1     –
+UST     -2%   +5%  0/1     –
+India   -1%  +15%  1/1 32.4%
+EM      +1%  -14%  0/1     –
+Nasdaq  +4%  -13%  0/1     –
 ```
 Rang = Ø SMA75–125/SMA200–275 (tiefster = Flop)
 Rebnd = Ø 42/50/56-Tage-Rendite
