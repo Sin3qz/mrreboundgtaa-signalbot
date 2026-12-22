@@ -4,11 +4,11 @@ Ziel seit 01.12.2026 (Signal 30.11.):
 • 67.6%  Cash
 Nächstes Signal: Schluss 31.12. → Handel 04.01.2027
 
-Signale (1x-Kurse, Stand 18.12.):
+Signale (1x-Kurse, Stand 21.12.):
 ```
 Asset  Rang Rebnd Gate  Ziel
-UST     -2%   +4%  0/1     –
-India    0%  +14%  1/1 32.4%
+UST     -2%   +3%  0/1     –
+India    0%  +15%  1/1 32.4%
 EM      +1%  -11%  0/1     –
 Nasdaq  +3%   -8%  0/1     –
 ```
@@ -16,11 +16,5 @@ Rang = Ø SMA75–125/SMA200–275 (tiefster = Flop)
 Rebnd = Ø 42/50/56-Tage-Rendite
 Gate = Kurs > SMA200
 Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)
-
-⚠️ Kursdaten evtl. veraltet — Retry läuft; ntfy erst mit frischen Daten.
-
-⚠️ Datenprüfung:
-• EM (EEM): letzter Kurs 18.12.2026 (erwartet 21.12.2026)
-• UST (TLT): letzter Kurs 18.12.2026 (erwartet 21.12.2026)
 
 Hebel-ETPs: Pfad-/Emittentenrisiko. KEINE ANLAGEBERATUNG.
