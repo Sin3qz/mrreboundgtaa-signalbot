@@ -15,7 +15,7 @@ from . import common as U
 from . import dip_core as DC
 from .constants import (STRAT_NAME, STRAT_LONG, STRAT_KEY, ASSETS, BASKETS, BASKET_LABELS, SMA_SHORT, SMA_LONG,
                         REBOUND_DAYS, GATE_SMA, TILT, GRID_START, HISTORY_START, TRY_COUNT,
-                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS, PARAM_SWITCH, OLD_PARAMS)
+                        NTFY_LATE_DAYS, INFO_FOOTER, MIN_ROWS, PARAM_SWITCH, OLD_PARAMS, SIGNAL_SWITCH)
 
 STATUS_FILE = f"status_{STRAT_KEY}.json"
 NOTIFY_FILE = f"notify_state_{STRAT_KEY}.json"
@@ -37,25 +37,95 @@ def commit_notify_state():
 # ==========================================================================
 #  Daten
 # ==========================================================================
+ALT = {m["signal"]: m["signal_old"] for m in ASSETS.values() if m.get("signal_old")}   # neue Reihe -> bisherige Reihe
+SIG_OLD = {}          # Baustein -> bisherige Signalreihe auf dem Gitter (Entscheidungen vor SIGNAL_SWITCH); von prepare gesetzt
+SIG_SOURCE = {}       # Baustein -> heute verwendeter Signal-Ticker (+ Ersatz-Kennzeichen); von prepare gesetzt
+SIG_OLD_T = {}        # Baustein -> Ticker der Reihe in SIG_OLD (Altreihe, oder die neue, wenn die Altreihe fehlt)
+
+
 def load_data(fetch=U.fetch_close):
-    return {m["signal"]: fetch(m["signal"], TRY_COUNT) for m in ASSETS.values()}
+    """Alle Signalreihen laden. Fuer Bausteine mit Rueckfallebene (QQQ <-> ^NDX, INDA <-> ^BSESN) bricht ein Ladefehler
+    nicht ab, solange eine der beiden Reihen da ist (prepare waehlt dann die verfuegbare und meldet den Ersatz)."""
+    tickers = sorted({m["signal"] for m in ASSETS.values()} | set(ALT.values()))
+    pair = {**{k: v for k, v in ALT.items()}, **{v: k for k, v in ALT.items()}}
+    raw = {}
+    for t in tickers:
+        try:
+            raw[t] = fetch(t, TRY_COUNT)
+        except Exception as e:
+            if t not in pair:
+                raise
+            print(f"{t} nicht geladen ({e}) – Rueckfallebene {pair[t]}")
+            raw[t] = None
+    for a, b in ALT.items():
+        if raw.get(a) is None and raw.get(b) is None:
+            raise RuntimeError(f"Weder {a} noch {b} geladen.")
+    return raw
+
+
+def _kw(us, t, prev_first):
+    # Nicht-US-Boerse (Sensex): indischer Kalender -> 'frisch', wenn der Kurs hoechstens 4 Kalendertage aelter ist als die NYSE-Sitzung
+    return dict(us_market=us, index_level=t.startswith("^"), max_age_days=(None if us else 4),
+                min_rows=MIN_ROWS, prev_first=prev_first.get(t))
 
 
 def prepare(raw):
+    global SIG_OLD, SIG_SOURCE, SIG_OLD_T
     prev_first = U.load_json(STATUS_FILE).get("firstDates", {})         # Erkennung abgeschnittener Yahoo-Antworten
-    grid = U.build_grid(GRID_START, us_series=[raw[ASSETS[a]["signal"]] for a in AL if ASSETS[a].get("us_market", True)])
-    P = pd.DataFrame({a: U.oncal(raw[ASSETS[a]["signal"]], grid) for a in AL})
-    fresh, warns, fr = True, [], {}
-    for a in AL:
-        m = ASSETS[a]; t = m["signal"]
-        us = m.get("us_market", True)
-        # Sensex: indischer Kalender -> 'frisch', wenn der Kurs hoechstens 4 Kalendertage aelter ist als die NYSE-Sitzung
-        f, last, w = U.check_series(f"{m['short']} ({t})", raw[t], grid, us_market=us,
-                                    index_level=t.startswith("^"), max_age_days=(None if us else 4),
-                                    min_rows=MIN_ROWS, prev_first=prev_first.get(t))
+    grid0 = U.build_grid(GRID_START)
+    use, us_use, fresh, warns, fb_warns, fr = {}, {}, True, [], [], {}
+    for a in AL:                                                        # 1) Signalreihe je Baustein waehlen (Rueckfallebene)
+        m = ASSETS[a]; t = m["signal"]; us = m.get("us_market", True)
+        if not m.get("signal_old"):
+            use[a], us_use[a] = t, us; continue
+        o = m["signal_old"]; uso = m.get("old_us_market", True)
+        pk = U.pick_signal(m["short"], (t, raw.get(t)), (o, raw.get(o)), grid0, _kw(us, t, prev_first), _kw(uso, o, prev_first),
+                           guard=(us and uso))                          # Plausibilitaet nur bei gleichem Kalender (QQQ/^NDX)
+        new = pk["ticker"] == "new"
+        use[a], us_use[a] = (t, us) if new else (o, uso)
+        fr.update(pk["fr"]); fresh &= pk["fresh"]
+        (fb_warns if pk["fallback"] else warns).extend(pk["warns"])
+        SIG_SOURCE[a] = dict(ticker=use[a], fallback=pk["fallback"], reason=pk["reason"])
+    grid = U.build_grid(GRID_START, us_series=[raw[use[a]] for a in AL if us_use[a]])
+    P = pd.DataFrame({a: U.oncal(raw[use[a]], grid) for a in AL})
+    SIG_OLD, SIG_OLD_T = {}, {}
+    for a in AL:                                                        # Altreihe fuer Entscheidungen vor SIGNAL_SWITCH
+        o = ASSETS[a].get("signal_old")
+        if o:
+            if raw.get(o) is not None:
+                SIG_OLD[a] = U.oncal(raw[o], grid)
+                SIG_OLD_T[a] = o
+            else:
+                SIG_OLD[a] = P[a]
+                SIG_OLD_T[a] = use[a]
+                warns.append(f"{ASSETS[a]['short']}: {o} nicht geladen – Entscheidungen vor {U.de(pd.Timestamp(SIGNAL_SWITCH))} "
+                             f"mit {use[a]} nachgerechnet (Anzeige der Historie, heutiges Signal unberührt)")
+    for a in AL:                                                        # 2) uebrige Reihen pruefen wie bisher
+        m = ASSETS[a]; t = use[a]
+        if t in fr:
+            continue
+        f, last, w = U.check_series(f"{m['short']} ({t})", raw[t], grid, **_kw(us_use[a], t, prev_first))
         fr[t] = {"last": last, "fresh": bool(f)}
         fresh &= bool(f); warns += w
-    return grid, P, (not fresh), sorted(set(warns)), fr
+    return grid, P, (not fresh), fb_warns + sorted(set(warns)), fr
+
+
+def _signal_frame(P, old):
+    """Kursreihe fuer Entscheidungen vor SIGNAL_SWITCH: Bausteine mit Altreihe (^NDX, ^BSESN) ersetzt."""
+    if not old or not SIG_OLD:
+        return P
+    Q = P.copy()
+    for a, s_ in SIG_OLD.items():
+        Q[a] = s_.reindex(P.index).values
+    return Q
+
+
+def signals_for(P, day):
+    """Kursreihen und Ticker je Baustein, mit denen die Entscheidung am Tag `day` gerechnet wird (vor SIGNAL_SWITCH die
+    Altreihen) -> (P_day, {Baustein: Ticker}). Fuer Anzeigen/Erklaerungen ausserhalb des Bots (Dashboard)."""
+    old = pd.Timestamp(day) < pd.Timestamp(SIGNAL_SWITCH)
+    tick = {a: (SIG_OLD_T[a] if (old and a in SIG_OLD_T) else SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"])) for a in AL}
+    return _signal_frame(P, old), tick
 
 
 def params_for(day):
@@ -68,14 +138,18 @@ def gate_for(day):
 
 
 def compute(P, rows):
-    """Zielgewichte je Zeile mit den am jeweiligen Tag gueltigen Parametern (Stichtag PARAM_SWITCH)."""
+    """Zielgewichte je Zeile mit den am jeweiligen Tag gueltigen Parametern (Stichtag PARAM_SWITCH) und Signalreihen
+    (Stichtag SIGNAL_SWITCH: davor ^NDX/^BSESN, ab dann QQQ/INDA)."""
     rows = np.asarray(rows, int)
-    new = np.asarray(P.index[rows] >= pd.Timestamp(PARAM_SWITCH))
+    day = P.index[rows]
+    newp = np.asarray(day >= pd.Timestamp(PARAM_SWITCH)); news = np.asarray(day >= pd.Timestamp(SIGNAL_SWITCH))
     W = np.zeros((len(rows), len(P.columns))); info = {}
-    for sel, (Ls, Gs) in ((~new, OLD_PARAMS), (new, (SMA_LONG, GATE_SMA))):
+    groups = ((~newp & ~news, OLD_PARAMS, True), (newp & ~news, (SMA_LONG, GATE_SMA), True),
+              (~newp & news, OLD_PARAMS, False), (newp & news, (SMA_LONG, GATE_SMA), False))
+    for sel, (Ls, Gs), old in groups:
         if not sel.any():
             continue
-        Wg, ig = DC.dip_weights(P, rows[sel], BASKETS, SMA_SHORT, Ls, REBOUND_DAYS, Gs, TILT)
+        Wg, ig = DC.dip_weights(_signal_frame(P, old), rows[sel], BASKETS, SMA_SHORT, Ls, REBOUND_DAYS, Gs, TILT)
         W[sel] = Wg
         for k, v in ig.items():
             if k not in info:
@@ -235,6 +309,11 @@ def run_strategy(raw=None, write_files=True):
         "updated": pd.Timestamp.now(tz=U.TZ).isoformat(),
         "rebalance": "monthly", "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
         "asOf": idx[-1].date().isoformat(), "needsRetry": bool(stale), "dataWarnings": warns,
+        "signalSources": {a: {"ticker": SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"]),
+                              "fallback": bool(SIG_SOURCE.get(a, {}).get("fallback", False)),
+                              "reason": SIG_SOURCE.get(a, {}).get("reason", ""),
+                              "switch": SIGNAL_SWITCH if ASSETS[a].get("signal_old") else None,
+                              "before": ASSETS[a].get("signal_old")} for a in AL},
         "decisionDate": dec.isoformat(), "tradeDate": trade.isoformat(),
         "nextDecision": next_dec.isoformat() if next_dec else None,
         "nextRebalance": next_trade.isoformat() if next_trade else None,
