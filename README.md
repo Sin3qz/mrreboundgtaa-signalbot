@@ -8,13 +8,13 @@ Duo aus zwei Körben zu je 50 %:  **A = Nasdaq 100 + Emerging Markets + TLT**,  
 
 | Baustein | Signal (1x-Kurs, Yahoo) | Währung Signal | Invest (Produkt, ISIN) |
 |---|---|---|---|
-| Nasdaq 100 | `^NDX` | USD | 3x — WisdomTree NASDAQ 100 3x Daily Leveraged, IE00BLRPRL42 |
+| Nasdaq 100 | `QQQ` (mit Dividenden; bis 11/2026 `^NDX`) | USD | 3x — WisdomTree NASDAQ 100 3x Daily Leveraged, IE00BLRPRL42 |
 | Emerging Markets | `EEM` | USD | 3x — WisdomTree Emerging Markets 3x Daily Leveraged (3EML), IE00BYTYHN28 (Basis: MSCI-EM-Futures, USD) |
-| India | `^BSESN` (Sensex) | INR = Lokalwährung, währungsneutral (wie „hedged“) | 3x — Leverage Shares 3x Long India (INDA), XS2595675302 |
+| India | `INDA` (iShares MSCI India, mit Dividenden; bis 11/2026 `^BSESN` Sensex in INR) | USD (wie das Produkt) | 3x — Leverage Shares 3x Long India (INDA), XS2595675302 |
 | US-Treasury (Signal 20y+) | `TLT` | USD | **3x IEF** — WisdomTree US Treasuries 10Y 3x Daily Leveraged, IE00BKT09032 (volle Quote, ab 02.11.2026; vorher 5x TLT) |
 
-Die Signalreihen sind **exakt die des Backtests** (p5data.sig_px: `^NDX`, `EEM`, `^BSESN`, `TLT`). Kein Signal in
-EUR-unhedged.
+Signalreihen ab 01.12.2026: `QQQ`, `EEM`, `INDA`, `TLT` (alle USD, mit Ausschüttungen); bis 30.11.2026 `^NDX`, `EEM`,
+`^BSESN`, `TLT` wie im ursprünglichen Backtest. Kein Signal in EUR-unhedged.
 
 - **Zeitplan:** Signal = Schlusskurse des **letzten Handelstags** des Monats, Handel am **1. Handelstag** des Folgemonats.
 - **Je Korb und Variante** — Kurz-SMA S = 75…125, Lang-SMA L = 200…275 (1er-Schritte), Rebound R = 42/50/56 Handelstage,
@@ -66,6 +66,14 @@ Secrets: `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC` (optional `NTFY_SERVER`), `PAT_PUSH
 - **Vor jeder Berechnung** je Kursreihe: Datum des letzten Kurses (US: zuletzt erwartete NYSE-Sitzung; Sensex/Xetra/FX:
   max. 4 Kalendertage alt), fehlende Handelstage, Sprünge > 30 %, Mindestlänge der Historie und Vergleich des
   Historienbeginns mit dem letzten Lauf (abgeschnittene Yahoo-Antwort), bei Indizes Schluss = Vortag (Platzhalter).
+- **Signale mit Ausschüttungen und Rückfallebene (ab 01.12.2026, erste Entscheidung 31.12.2026):** Nasdaq `QQQ` statt
+  `^NDX` und India `INDA` (iShares MSCI India, USD, Basis des gehaltenen 3x-Produkts) statt `^BSESN` (Sensex-Kursindex, INR).
+  Entscheidungen bis 30.11.2026 bleiben unverändert. Je Lauf werden `QQQ` und `INDA` geprüft (frisch, vollständig, kein
+  Sprung > 30 %, Historienbeginn), `QQQ` zusätzlich gegen `^NDX` plausibilisiert (Tagesrendite höchstens 3 Pp., 12-Monats-
+  Rendite höchstens 5 Pp. Abweichung). Fällt eine neue Reihe durch oder fehlt, rechnet der Bot **heute mit der bisherigen
+  Reihe** (`^NDX` bzw. `^BSESN`) und meldet „ERSATZ“ in Status (`signalSources`), Discord und ntfy. Sind beide nicht frisch,
+  gilt wie bisher `needsRetry`. Fehlt eine Altreihe, läuft der Bot mit der neuen weiter (Historie vor dem Stichtag dann mit
+  der neuen Reihe, gemeldet). Test: `tests/test_fallback.py` (15 Fälle auf echten Kursen, läuft im Selbsttest-Workflow mit).
 - **Keine Entscheidung und keine ntfy**, wenn eine Prüfung fehlschlägt (veraltet, abgeschnitten, unplausibler Sprung am
   jüngsten Tag, Kalender nicht ladbar): `needsRetry` → 2 Wiederholungen im Abstand von 30 Min, zusätzlich
   **Sicherheitslauf 11:47 UTC** (läuft nur, wenn der Morgenlauf nicht erfolgreich war). Fehlt bei einem US-Signal der

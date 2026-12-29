@@ -8,7 +8,8 @@
 #     Ab 02.11.2026 statt 5x TLT (Leverage Shares): hohe Produktkosten, und im Backtest 2004-2026 (synthetisch,
 #     gleiche Signale) bei gleicher CAGR (17,8 %) kleineres MaxDD (-38,6 % statt -44,3 %), Sharpe 0,84 statt 0,71;
 #     1x TLT lag fast gleichauf (17,5 % / -39,0 % / 0,83). Siehe studien/STUDIE.md im Dashboard-Repo.
-#  Signale auf 1x-Kursen wie im Backtest: ^NDX, EEM, ^BSESN (Sensex, INR), TLT (Anleihe-Signal bleibt TLT).
+#  Signale auf 1x-Kursen: QQQ, EEM, INDA, TLT ab 12/2026 (alle USD, mit Ausschuettungen); bis 11/2026 ^NDX und ^BSESN
+#  (Sensex, INR) statt QQQ/INDA (siehe SIGNAL_SWITCH). Anleihe-Signal bleibt TLT.
 #
 #  Zeitplan: Signal = Schlusskurse des LETZTEN Handelstags des Monats,
 #            Handel  = 1. Handelstag des Folgemonats (NYSE-Kalender).
@@ -41,12 +42,12 @@ STRAT_KEY = "mrreboundgtaa"
 
 # Reihenfolge = Spaltenreihenfolge im Backtest (U = [Q, EM, IN, T])
 ASSETS = {
-    "NASDAQ100": dict(signal="^NDX", leverage=3, display="Nasdaq 100", short="Nasdaq",
+    "NASDAQ100": dict(signal="QQQ", signal_old="^NDX", leverage=3, display="Nasdaq 100", short="Nasdaq",
                       product="WisdomTree NASDAQ 100 3x Daily Leveraged", isin="IE00BLRPRL42"),
     "EM":        dict(signal="EEM", leverage=3, display="Emerging Markets", short="EM",
                       product="WisdomTree Emerging Markets 3x Daily Leveraged", isin="IE00BYTYHN28"),
-    "INDIA":     dict(signal="^BSESN", leverage=3, display="India", short="India",
-                      product="Leverage Shares 3x Long India (INDA)", isin="XS2595675302", us_market=False),
+    "INDIA":     dict(signal="INDA", signal_old="^BSESN", old_us_market=False, leverage=3, display="India", short="India",
+                      product="Leverage Shares 3x Long India (INDA)", isin="XS2595675302"),
     "TLT_LONG":  dict(signal="TLT", leverage=3, display="US-Treasury 7-10y", short="UST",          # Signal TLT, Produkt 3x IEF
                       product="WisdomTree US Treasuries 10Y 3x Daily Leveraged", isin="IE00BKT09032"),
 }
@@ -58,6 +59,13 @@ SMA_LONG = list(range(200, 276))        # 76 Laengen (ab Monatsentscheidung 30.1
 REBOUND_DAYS = [42, 50, 56]
 GATE_SMA = [200]                        # ab Monatsentscheidung 30.11.2026 (vorher 100/200/250)
 PARAM_SWITCH = "2026-10-31"             # ab diesem Tag die Werte oben (erste Entscheidung 30.11.2026), davor OLD_PARAMS
+# Signale mit Ausschuettungen und in der Waehrung des Produkts: ab SIGNAL_SWITCH Nasdaq = QQQ (dividendenbereinigt,
+# vorher ^NDX Kursindex) und India = INDA (iShares MSCI India, USD, dividendenbereinigt = Basiswert des gehaltenen
+# Leverage Shares 3x Long India; vorher ^BSESN Sensex-Kursindex in Rupien, indischer Handelskalender).
+# Erste Entscheidung mit den neuen Reihen: Monatsschluss 31.12.2026; alle frueheren Entscheidungen bleiben unveraendert.
+# Rueckfallebene (common.pick_signal): neue Reihe fehlt/veraltet/abgeschnitten/unplausibel -> heute die bisherige
+# Reihe (Ersatz, im Status und in der Meldung gekennzeichnet). Backtest/Begruendung: STUDIE.md im Dashboard-Repo.
+SIGNAL_SWITCH = "2026-12-01"
 OLD_PARAMS = (list(range(175, 251)), [100, 200, 250])   # (SMA_LONG, GATE_SMA) bis zur Entscheidung vom 30.10.2026
 TILT = (1 / 3, 2 / 3)                   # schwaechstes, 2.-schwaechstes; Slotfloor 50 %
 
