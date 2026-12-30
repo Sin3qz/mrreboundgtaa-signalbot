@@ -2,14 +2,43 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-12-29T01:12:36.003851+01:00",
+  "updated": "2026-12-30T12:08:48.522016+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-28",
-  "needsRetry": true,
-  "dataWarnings": [
-    "Lauf fehlgeschlagen (30.12.2026): Konnte EEM nicht laden (module 'yahooquery' has no attribute 'Ticker'). — letzter gültiger Stand angezeigt, Retry läuft"
-  ],
+  "asOf": "2026-12-29",
+  "needsRetry": false,
+  "dataWarnings": [],
+  "refreshLater": false,
+  "signalSources": {
+    "NASDAQ100": {
+      "ticker": "QQQ",
+      "fallback": false,
+      "reason": "",
+      "switch": "2026-12-01",
+      "before": "^NDX"
+    },
+    "EM": {
+      "ticker": "EEM",
+      "fallback": false,
+      "reason": "",
+      "switch": null,
+      "before": null
+    },
+    "INDIA": {
+      "ticker": "INDA",
+      "fallback": false,
+      "reason": "",
+      "switch": "2026-12-01",
+      "before": "^BSESN"
+    },
+    "TLT_LONG": {
+      "ticker": "TLT",
+      "fallback": false,
+      "reason": "",
+      "switch": null,
+      "before": null
+    }
+  },
   "decisionDate": "2026-11-30",
   "tradeDate": "2026-12-01",
   "nextDecision": "2026-12-31",
@@ -40,32 +69,32 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "rankValue": 0.030147,
-      "rebound": -0.076415,
+      "rankValue": 0.030375,
+      "rebound": -0.07072,
       "gates": 0,
       "target": 0.0
     },
     "EM": {
       "display": "Emerging Markets",
       "leverage": 3,
-      "rankValue": 0.003277,
-      "rebound": -0.108223,
+      "rankValue": 0.001875,
+      "rebound": -0.102917,
       "gates": 0,
       "target": 0.0
     },
     "INDIA": {
       "display": "India",
       "leverage": 3,
-      "rankValue": 0.000331,
-      "rebound": 0.123426,
+      "rankValue": 0.001663,
+      "rebound": 0.104728,
       "gates": 1,
       "target": 0.3237
     },
     "TLT_LONG": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "rankValue": -0.024136,
-      "rebound": 0.013978,
+      "rankValue": -0.024104,
+      "rebound": 0.010226,
       "gates": 0,
       "target": 0.0
     }
@@ -82,29 +111,29 @@
     "rows": [
       [
         "3x UST",
-        -0.024136,
-        0.013978,
+        -0.024104,
+        0.010226,
         "0/1",
         0.0
       ],
       [
         "3x India",
-        0.000331,
-        0.123426,
+        0.001663,
+        0.104728,
         "1/1",
         0.3237
       ],
       [
         "3x EM",
-        0.003277,
-        -0.108223,
+        0.001875,
+        -0.102917,
         "0/1",
         0.0
       ],
       [
         "3x Nasdaq",
-        0.030147,
-        -0.076415,
+        0.030375,
+        -0.07072,
         "0/1",
         0.0
       ]
@@ -724,20 +753,28 @@
     ]
   },
   "freshness": {
-    "^NDX": {
-      "last": "2026-12-28",
+    "QQQ": {
+      "last": "2026-12-29",
       "fresh": true
     },
-    "EEM": {
-      "last": "2026-12-28",
+    "^NDX": {
+      "last": "2026-12-29",
+      "fresh": true
+    },
+    "INDA": {
+      "last": "2026-12-29",
       "fresh": true
     },
     "^BSESN": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
+      "fresh": true
+    },
+    "EEM": {
+      "last": "2026-12-29",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-28",
+      "last": "2026-12-29",
       "fresh": true
     }
   },
@@ -745,8 +782,8 @@
     "^NDX": "1985-10-01",
     "EEM": "2003-04-14",
     "^BSESN": "1997-07-01",
-    "TLT": "2002-07-30"
-  },
-  "lastError": "Konnte EEM nicht laden (module 'yahooquery' has no attribute 'Ticker').",
-  "lastErrorAt": "2026-12-30T12:01:52.205887+01:00"
+    "TLT": "2002-07-30",
+    "INDA": "2012-02-03",
+    "QQQ": "1999-03-10"
+  }
 }

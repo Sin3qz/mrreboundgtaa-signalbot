@@ -1,2 +1,20 @@
-MR-Rebound-GTAA: Daten konnten nicht geladen werden: Konnte EEM nicht laden (module 'yahooquery' has no attribute 'Ticker').
-Kein Handel auf unvollständigen Daten. Der Workflow versucht es erneut; der nächste erfolgreiche Lauf rechnet alles (inkl. Cooldown) aus der vollen Historie neu und holt eine fällige ntfy-Meldung nach.
+📊 MR-Rebound-GTAA (Mean-Reversion, monatlich) — Tagesstatus
+Ziel seit 01.12.2026 (Signal 30.11.):
+• 32.4%  3x India
+• 67.6%  Cash
+Nächstes Signal: Schluss 31.12. → Handel 04.01.2027
+
+Signale (1x-Kurse, Stand 29.12.):
+```
+Asset  Rang Rebnd Gate  Ziel
+UST     -2%   +1%  0/1     –
+India    0%  +10%  1/1 32.4%
+EM       0%  -10%  0/1     –
+Nasdaq  +3%   -7%  0/1     –
+```
+Rang = Ø SMA75–125/SMA200–275 (tiefster = Flop)
+Rebnd = Ø 42/50/56-Tage-Rendite
+Gate = Kurs > SMA200
+Ziel = Quote (Nasdaq/EM/India 3x, Anleihe 3x IEF)
+
+Hebel-ETPs: Pfad-/Emittentenrisiko. KEINE ANLAGEBERATUNG.
