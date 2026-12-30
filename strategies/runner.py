@@ -43,9 +43,15 @@ SIG_SOURCE = {}       # Baustein -> heute verwendeter Signal-Ticker (+ Ersatz-Ke
 SIG_OLD_T = {}        # Baustein -> Ticker der Reihe in SIG_OLD (Altreihe, oder die neue, wenn die Altreihe fehlt)
 
 
-def load_data(fetch=U.fetch_close):
+class Raw(dict):
+    """Kursreihen je Ticker; .adj = Pruefabruf der Dividendenbereinigung je neuer Signalreihe (U.adj_check)."""
+    adj = None
+
+
+def load_data(fetch=U.fetch_close, adj_fetch=U._download_adj_frame):
     """Alle Signalreihen laden. Fuer Bausteine mit Rueckfallebene (QQQ <-> ^NDX, INDA <-> ^BSESN) bricht ein Ladefehler
-    nicht ab, solange eine der beiden Reihen da ist (prepare waehlt dann die verfuegbare und meldet den Ersatz)."""
+    nicht ab, solange eine der beiden Reihen da ist (prepare waehlt dann die verfuegbare und meldet den Ersatz). Fuer die
+    neuen (dividendenbereinigten) Signalreihen zusaetzlich ein Pruefabruf mit unbereinigtem Kurs und Ausschuettungen."""
     tickers = sorted({m["signal"] for m in ASSETS.values()} | set(ALT.values()))
     pair = {**{k: v for k, v in ALT.items()}, **{v: k for k, v in ALT.items()}}
     raw = {}
@@ -60,7 +66,15 @@ def load_data(fetch=U.fetch_close):
     for a, b in ALT.items():
         if raw.get(a) is None and raw.get(b) is None:
             raise RuntimeError(f"Weder {a} noch {b} geladen.")
-    return raw
+    out = Raw(raw); out.adj = {}
+    for t in ALT:
+        if raw.get(t) is not None and adj_fetch is not None:
+            try:
+                out.adj[t] = adj_fetch(t)
+            except Exception as e:
+                print(f"Pruefabruf Bereinigung {t} fehlgeschlagen ({e})")
+                out.adj[t] = None
+    return out
 
 
 def _kw(us, t, prev_first):
@@ -79,8 +93,10 @@ def prepare(raw):
         if not m.get("signal_old"):
             use[a], us_use[a] = t, us; continue
         o = m["signal_old"]; uso = m.get("old_us_market", True)
+        adjd = getattr(raw, "adj", None)                                 # nur nach load_data (Tests mit eigenem dict: ohne)
+        adj = U.adj_check(f"{m['short']} ({t})", adjd.get(t), raw.get(t)) if (adjd is not None and t in adjd and raw.get(t) is not None) else None
         pk = U.pick_signal(m["short"], (t, raw.get(t)), (o, raw.get(o)), grid0, _kw(us, t, prev_first), _kw(uso, o, prev_first),
-                           guard=(us and uso))                          # Plausibilitaet nur bei gleichem Kalender (QQQ/^NDX)
+                           guard=(us and uso), adj=adj)                 # Index-Abgleich nur bei gleichem Kalender (QQQ/^NDX)
         new = pk["ticker"] == "new"
         use[a], us_use[a] = (t, us) if new else (o, uso)
         fr.update(pk["fr"]); fresh &= pk["fresh"]
@@ -213,14 +229,24 @@ def _sig_rows(info, w, j):
 
 def build_messages(c):
     L = []
-    if c["signal"]:
+    fbl = (["⚠️ Signal mit ERSATZREIHE: " + ", ".join(f"{n} aus {u} statt {t}" for n, u, t in c["fb"])
+            + ". Der Bot prüft stündlich weiter; ergibt die echte Reihe ein anderes Ziel, kommt eine KORREKTUR-Meldung.", ""]
+           if c.get("fb") else [])
+    if c["signal"] == "CORRECTION":
+        L += [f"🔔 {STRAT_NAME} — KORREKTUR Monatssignal (Schluss {U.de(c['dec'])})",
+              "Die letzte Meldung beruhte auf einer Ersatzreihe. Mit der echten Signalreihe ergibt sich ein anderes Ziel:",
+              f"Heute handeln ({U.de(c['today'])}).", "", "Richtige Zielquoten:"] + _alloc_lines(c["w"])
+        L += ["Änderung ggü. der letzten Meldung:"] + _delta_lines(c["w"], c["w_sent"])
+    elif c["signal"]:
         late = f" (verspätet; regulär {U.de(c['trade'])})" if c["late"] else ""
         L += [f"🔔 {STRAT_NAME} — MONATSWECHSEL{late}", HEAD[c["signal"]],
               (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])})"), "", "Neue Zielquoten:"]
         L += _alloc_lines(c["w"])
         dl = _delta_lines(c["w"], c["w_prev"])
         L += ["Änderung ggü. Vormonat:"] + (dl if dl else ["  keine (< 0,5 Pp.)"])
+        L += [""] + fbl
     else:
+        L += fbl
         if c.get("pend_dec"):
             L += [f"⏳ Monatssignal (Schluss {U.de(c['pend_dec'])}) AUSSTEHEND — Kursdaten fehlen/veraltet, Retry läuft.",
                   f"Handel regulär am {U.de(c['pend_trade'])}; die ntfy-Meldung kommt, sobald die Daten da sind (ggf. „verspätet“).",
@@ -290,9 +316,28 @@ def run_strategy(raw=None, write_files=True):
             late = today > trade
             state.update(lastDecision=dec.isoformat(), sentOn=today.isoformat(), signal=signal)
             PENDING_STATE.clear(); PENDING_STATE.update(state)
+    # Ersatzreihe (z. B. ^BSESN statt INDA): Meldung geht trotzdem raus, der Bot rechnet stuendlich nach (refreshLater).
+    # Ist die echte Reihe wieder da und ergibt ein anderes Ziel als gemeldet -> genau eine KORREKTUR-Meldung.
+    fb_now = sorted(a for a in AL if SIG_SOURCE.get(a, {}).get("fallback"))
+    w_sent = None
+    if signal is not None:
+        state.update(fallback=fb_now, weights=[round(float(x), 6) for x in w])
+        PENDING_STATE.clear(); PENDING_STATE.update(state)
+    elif (state.get("lastDecision") == dec.isoformat() and state.get("fallback") and not fb_now and not stale
+          and today >= trade and len(state.get("weights") or []) == len(AL)):
+        ws = np.array(state["weights"], float)
+        if _delta_lines(w, ws) and U.is_session(today):
+            signal, w_sent = "CORRECTION", ws
+            state.update(fallback=[], weights=[round(float(x), 6) for x in w], corrected=today.isoformat())
+            PENDING_STATE.clear(); PENDING_STATE.update(state)
+        elif not _delta_lines(w, ws):
+            state["fallback"] = []                                   # echte Reihe bestaetigt die Meldung
+            if write_files:
+                U.save_json(NOTIFY_FILE, state)
 
     ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=pend_trade,
-               next_dec=next_dec, next_trade=next_trade, info=info, asof=idx[-1].date(), stale=stale, warns=warns)
+               next_dec=next_dec, next_trade=next_trade, info=info, asof=idx[-1].date(), stale=stale, warns=warns, w_sent=w_sent,
+               fb=[(ASSETS[a]["short"], SIG_SOURCE[a]["ticker"], ASSETS[a]["signal"]) for a in fb_now])
     ntfy_text, disc_text = build_messages(ctx)
 
     hist = []
@@ -309,6 +354,7 @@ def run_strategy(raw=None, write_files=True):
         "updated": pd.Timestamp.now(tz=U.TZ).isoformat(),
         "rebalance": "monthly", "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
         "asOf": idx[-1].date().isoformat(), "needsRetry": bool(stale), "dataWarnings": warns,
+        "refreshLater": bool(fb_now),       # Ersatzreihe aktiv -> Dashboard-Zeitgeber startet stuendlich neu (echte Reihe holen)
         "signalSources": {a: {"ticker": SIG_SOURCE.get(a, {}).get("ticker", ASSETS[a]["signal"]),
                               "fallback": bool(SIG_SOURCE.get(a, {}).get("fallback", False)),
                               "reason": SIG_SOURCE.get(a, {}).get("reason", ""),
