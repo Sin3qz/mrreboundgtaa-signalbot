@@ -2,10 +2,10 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-12-30T12:08:48.522016+01:00",
+  "updated": "2026-12-31T01:07:13.045811+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-29",
+  "asOf": "2026-12-30",
   "needsRetry": false,
   "dataWarnings": [],
   "refreshLater": false,
@@ -59,7 +59,7 @@
     {
       "asset": "INDIA",
       "display": "India",
-      "weight": 0.3237,
+      "weight": 0.3258,
       "leverage": 3,
       "product": "Leverage Shares 3x Long India (INDA)",
       "isin": "XS2595675302"
@@ -69,32 +69,32 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "rankValue": 0.030375,
-      "rebound": -0.07072,
+      "rankValue": 0.029402,
+      "rebound": -0.078529,
       "gates": 0,
       "target": 0.0
     },
     "EM": {
       "display": "Emerging Markets",
       "leverage": 3,
-      "rankValue": 0.001875,
-      "rebound": -0.102917,
+      "rankValue": 0.000444,
+      "rebound": -0.110007,
       "gates": 0,
       "target": 0.0
     },
     "INDIA": {
       "display": "India",
       "leverage": 3,
-      "rankValue": 0.001663,
-      "rebound": 0.104728,
+      "rankValue": 0.00215,
+      "rebound": 0.089318,
       "gates": 1,
-      "target": 0.3237
+      "target": 0.3258
     },
     "TLT_LONG": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "rankValue": -0.024104,
-      "rebound": 0.010226,
+      "rankValue": -0.024084,
+      "rebound": 0.006635,
       "gates": 0,
       "target": 0.0
     }
@@ -111,29 +111,29 @@
     "rows": [
       [
         "3x UST",
-        -0.024104,
-        0.010226,
+        -0.024084,
+        0.006635,
+        "0/1",
+        0.0
+      ],
+      [
+        "3x EM",
+        0.000444,
+        -0.110007,
         "0/1",
         0.0
       ],
       [
         "3x India",
-        0.001663,
-        0.104728,
+        0.00215,
+        0.089318,
         "1/1",
-        0.3237
-      ],
-      [
-        "3x EM",
-        0.001875,
-        -0.102917,
-        "0/1",
-        0.0
+        0.3258
       ],
       [
         "3x Nasdaq",
-        0.030375,
-        -0.07072,
+        0.029402,
+        -0.078529,
         "0/1",
         0.0
       ]
@@ -453,7 +453,7 @@
       {
         "date": "2021-12-31",
         "lead": "TLT_LONG",
-        "allocation": "NASDAQ100:0.33|TLT_LONG:0.5008"
+        "allocation": "NASDAQ100:0.3301|TLT_LONG:0.5008"
       },
       {
         "date": "2022-01-31",
@@ -533,32 +533,32 @@
       {
         "date": "2023-04-28",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.0016|INDIA:0.0694|NASDAQ100:0.5289|TLT_LONG:0.3676"
+        "allocation": "EM:0.0016|INDIA:0.0703|NASDAQ100:0.5272|TLT_LONG:0.3681"
       },
       {
         "date": "2023-05-31",
         "lead": "INDIA",
-        "allocation": "INDIA:0.2861|NASDAQ100:0.1169"
+        "allocation": "INDIA:0.2869|NASDAQ100:0.1164"
       },
       {
         "date": "2023-06-30",
         "lead": "INDIA",
-        "allocation": "EM:0.3303|INDIA:0.2735|TLT_LONG:0.0496"
+        "allocation": "EM:0.3303|INDIA:0.275|TLT_LONG:0.0493"
       },
       {
         "date": "2023-07-31",
         "lead": "INDIA",
-        "allocation": "EM:0.3333|INDIA:0.317"
+        "allocation": "EM:0.3333|INDIA:0.32"
       },
       {
         "date": "2023-08-31",
         "lead": "INDIA",
-        "allocation": "INDIA:0.3333"
+        "allocation": "INDIA:0.2222"
       },
       {
         "date": "2023-09-29",
-        "lead": "CASH",
-        "allocation": "CASH"
+        "lead": "INDIA",
+        "allocation": "INDIA:0.1111"
       },
       {
         "date": "2023-10-31",
@@ -568,7 +568,7 @@
       {
         "date": "2023-11-30",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.3333|INDIA:0.1111|TLT_LONG:0.037"
+        "allocation": "EM:0.3333|INDIA:0.2222|TLT_LONG:0.037"
       },
       {
         "date": "2023-12-29",
@@ -578,7 +578,7 @@
       {
         "date": "2024-01-31",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.0741|INDIA:0.3299|NASDAQ100:0.0034|TLT_LONG:0.3981"
+        "allocation": "EM:0.0741|INDIA:0.3304|NASDAQ100:0.0029|TLT_LONG:0.3981"
       },
       {
         "date": "2024-02-29",
@@ -588,7 +588,7 @@
       {
         "date": "2024-03-28",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.3149|INDIA:0.2222|TLT_LONG:0.2647"
+        "allocation": "EM:0.3149|INDIA:0.3333|TLT_LONG:0.237"
       },
       {
         "date": "2024-04-30",
@@ -598,7 +598,7 @@
       {
         "date": "2024-05-31",
         "lead": "EM",
-        "allocation": "EM:0.333|INDIA:0.2222"
+        "allocation": "EM:0.333|INDIA:0.3333"
       },
       {
         "date": "2024-06-28",
@@ -618,22 +618,22 @@
       {
         "date": "2024-09-30",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.3233|INDIA:0.2305|NASDAQ100:0.0753|TLT_LONG:0.3427"
+        "allocation": "EM:0.3233|INDIA:0.22|NASDAQ100:0.0823|TLT_LONG:0.3436"
       },
       {
         "date": "2024-10-31",
         "lead": "EM",
-        "allocation": "EM:0.3203|INDIA:0.0233|NASDAQ100:0.2422"
+        "allocation": "EM:0.3203|INDIA:0.0229|NASDAQ100:0.244"
       },
       {
         "date": "2024-11-29",
         "lead": "EM",
-        "allocation": "EM:0.0718|NASDAQ100:0.2107"
+        "allocation": "EM:0.0718|NASDAQ100:0.2029"
       },
       {
         "date": "2024-12-31",
         "lead": "NASDAQ100",
-        "allocation": "NASDAQ100:0.008"
+        "allocation": "NASDAQ100:0.0041"
       },
       {
         "date": "2025-01-31",
@@ -648,37 +648,37 @@
       {
         "date": "2025-03-31",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.3333|INDIA:0.0712|TLT_LONG:0.265"
+        "allocation": "EM:0.3333|TLT_LONG:0.2836"
       },
       {
         "date": "2025-04-30",
         "lead": "INDIA",
-        "allocation": "EM:0.2171|INDIA:0.2791|TLT_LONG:0.1033"
+        "allocation": "EM:0.2171|INDIA:0.2796|TLT_LONG:0.1031"
       },
       {
         "date": "2025-05-30",
         "lead": "INDIA",
-        "allocation": "EM:0.1494|INDIA:0.2907|NASDAQ100:0.1918"
+        "allocation": "EM:0.1494|INDIA:0.2923|NASDAQ100:0.1914"
       },
       {
         "date": "2025-06-30",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.007|INDIA:0.2368|NASDAQ100:0.3926|TLT_LONG:0.0868"
+        "allocation": "EM:0.007|INDIA:0.2252|NASDAQ100:0.3986|TLT_LONG:0.0882"
       },
       {
         "date": "2025-07-31",
         "lead": "TLT_LONG",
-        "allocation": "INDIA:0.0441|NASDAQ100:0.4946|TLT_LONG:0.1383"
+        "allocation": "INDIA:0.0418|NASDAQ100:0.5017|TLT_LONG:0.1379"
       },
       {
         "date": "2025-08-29",
         "lead": "TLT_LONG",
-        "allocation": "NASDAQ100:0.459|TLT_LONG:0.0868"
+        "allocation": "NASDAQ100:0.4638|TLT_LONG:0.0865"
       },
       {
         "date": "2025-09-30",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.0013|NASDAQ100:0.3387|TLT_LONG:0.415"
+        "allocation": "EM:0.0013|NASDAQ100:0.3396|TLT_LONG:0.4148"
       },
       {
         "date": "2025-10-31",
@@ -688,12 +688,12 @@
       {
         "date": "2025-11-28",
         "lead": "TLT_LONG",
-        "allocation": "EM:0.1498|INDIA:0.3224|NASDAQ100:0.1835|TLT_LONG:0.3443"
+        "allocation": "EM:0.1498|INDIA:0.3216|NASDAQ100:0.1835|TLT_LONG:0.3451"
       },
       {
         "date": "2025-12-31",
         "lead": "INDIA",
-        "allocation": "EM:0.1659|INDIA:0.2032|NASDAQ100:0.1116"
+        "allocation": "EM:0.1659|INDIA:0.3043|NASDAQ100:0.1116"
       },
       {
         "date": "2026-01-30",
@@ -703,7 +703,7 @@
       {
         "date": "2026-02-27",
         "lead": "TLT_LONG",
-        "allocation": "TLT_LONG:0.5541"
+        "allocation": "TLT_LONG:0.5572"
       },
       {
         "date": "2026-03-31",
@@ -733,7 +733,7 @@
       {
         "date": "2026-08-31",
         "lead": "INDIA",
-        "allocation": "EM:0.0707|INDIA:0.0833|NASDAQ100:0.0757"
+        "allocation": "EM:0.0707|INDIA:0.0556|NASDAQ100:0.0757"
       },
       {
         "date": "2026-09-30",
@@ -743,26 +743,26 @@
       {
         "date": "2026-10-30",
         "lead": "TLT_LONG",
-        "allocation": "TLT_LONG:0.183"
+        "allocation": "TLT_LONG:0.1823"
       },
       {
         "date": "2026-11-30",
         "lead": "INDIA",
-        "allocation": "INDIA:0.3237"
+        "allocation": "INDIA:0.3258"
       }
     ]
   },
   "freshness": {
     "QQQ": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "^NDX": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "INDA": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "^BSESN": {
@@ -770,11 +770,11 @@
       "fresh": true
     },
     "EEM": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     }
   },
