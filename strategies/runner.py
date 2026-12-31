@@ -228,6 +228,11 @@ def _sig_rows(info, w, j):
     return order, rows
 
 
+def _shift(c):
+    """Hinweis, wenn der Handel wegen eines deutschen Boersenfeiertags spaeter als am US-Handelstag ist."""
+    return (f"; US-Handelstag {U.de(c['trade_us'])}, deutsche Börsen zu" if c.get("trade_us") and c["trade_us"] != c["trade"] else "")
+
+
 def build_messages(c):
     L = []
     fbl = (["⚠️ Signal mit ERSATZREIHE: " + ", ".join(f"{n} aus {u} statt {t}" for n, u, t in c["fb"])
@@ -241,7 +246,7 @@ def build_messages(c):
     elif c["signal"]:
         late = f" (verspätet; regulär {U.de(c['trade'])})" if c["late"] else ""
         L += [f"🔔 {STRAT_NAME} — MONATSWECHSEL{late}", HEAD[c["signal"]],
-              (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])})"), "", "Neue Zielquoten:"]
+              (f"Heute handeln ({U.de(c['today'])}), Signal: Schluss {U.de(c['dec'])}" if c["late"] else f"Handeln am {U.de(c['trade'])} (Signal: Schluss {U.de(c['dec'])}{_shift(c)})"), "", "Neue Zielquoten:"]
         L += _alloc_lines(c["w"])
         dl = _delta_lines(c["w"], c["w_prev"])
         L += ["Änderung ggü. Vormonat:"] + (dl if dl else ["  keine (< 0,5 Pp.)"])
@@ -304,17 +309,20 @@ def run_strategy(raw=None, write_files=True):
     me = U.last_month_end_session(U.expected_session_date())
     pend_dec = me if (me is not None and me > dec) else None
     pend_trade = U.next_session_after(pend_dec) if pend_dec else None
+    # Entschieden wird nach dem US-Kalender; gemeldet am Handelstag im wikifolio (US-Handelstag, an einem
+    # Xetra-Feiertag der naechste Xetra-Tag)
+    wf = U.wf_trade_day(trade)
     today = U.berlin_today()
     state = U.load_json(NOTIFY_FILE)
     signal, late = None, False
     if state.get("lastDecision") != dec.isoformat():
-        if today > trade + pd.Timedelta(days=NTFY_LATE_DAYS):
+        if today > wf + pd.Timedelta(days=NTFY_LATE_DAYS):
             state["lastDecision"] = dec.isoformat(); state["skipped"] = today.isoformat()
             if write_files:
                 U.save_json(NOTIFY_FILE, state)
-        elif today >= trade and not stale and U.is_session(today):      # ntfy nur an NYSE-Handelstagen
+        elif today >= wf and not stale and U.is_wf_day(today):          # ntfy am Handelstag im wikifolio
             signal = _change_type(w, w_prev)
-            late = today > trade
+            late = today > wf
             state.update(lastDecision=dec.isoformat(), sentOn=today.isoformat(), signal=signal)
             PENDING_STATE.clear(); PENDING_STATE.update(state)
     # Ersatzreihe (z. B. ^BSESN statt INDA): Meldung geht trotzdem raus, der Bot rechnet stuendlich nach (refreshLater).
@@ -325,9 +333,9 @@ def run_strategy(raw=None, write_files=True):
         state.update(fallback=fb_now, weights=[round(float(x), 6) for x in w])
         PENDING_STATE.clear(); PENDING_STATE.update(state)
     elif (state.get("lastDecision") == dec.isoformat() and state.get("fallback") and not fb_now and not stale
-          and today >= trade and len(state.get("weights") or []) == len(AL)):
+          and today >= wf and len(state.get("weights") or []) == len(AL)):
         ws = np.array(state["weights"], float)
-        if _delta_lines(w, ws) and U.is_session(today):
+        if _delta_lines(w, ws) and U.is_wf_day(today):
             signal, w_sent = "CORRECTION", ws
             state.update(fallback=[], weights=[round(float(x), 6) for x in w], corrected=today.isoformat())
             PENDING_STATE.clear(); PENDING_STATE.update(state)
@@ -336,8 +344,8 @@ def run_strategy(raw=None, write_files=True):
             if write_files:
                 U.save_json(NOTIFY_FILE, state)
 
-    ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=pend_trade,
-               next_dec=next_dec, next_trade=next_trade, info=info, asof=idx[-1].date(), stale=stale, warns=warns, w_sent=w_sent,
+    ctx = dict(signal=signal, late=late, today=today, dec=dec, trade=wf, trade_us=trade, w=w, w_prev=w_prev, pend_dec=pend_dec, pend_trade=U.wf_trade_day(pend_trade),
+               next_dec=next_dec, next_trade=U.wf_trade_day(next_trade), info=info, asof=idx[-1].date(), stale=stale, warns=warns, w_sent=w_sent,
                fb=[(ASSETS[a]["short"], SIG_SOURCE[a]["ticker"], ASSETS[a]["signal"]) for a in fb_now])
     ntfy_text, disc_text = build_messages(ctx)
 
