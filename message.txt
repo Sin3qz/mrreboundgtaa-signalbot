@@ -1,16 +1,16 @@
 📊 MR-Rebound-GTAA (Mean-Reversion, monatlich) — Tagesstatus
-Ziel seit 01.12.2026 (Signal 30.11.):
-• 32.6%  3x India
-• 67.4%  Cash
-Nächstes Signal: Schluss 31.12. → Handel 04.01.2027
+Ziel ab 04.01.2027 (Signal 31.12.):
+• 32.0%  3x India
+• 68.0%  Cash
+Nächstes Signal: Schluss 29.01. → Handel 01.02.2027
 
-Signale (1x-Kurse, Stand 30.12.):
+Signale (1x-Kurse, Stand 31.12.):
 ```
 Asset  Rang Rebnd Gate  Ziel
-UST     -2%   +1%  0/1     –
-EM       0%  -11%  0/1     –
-India    0%   +9%  1/1 32.6%
-Nasdaq  +3%   -8%  0/1     –
+UST     -2%   -2%  0/1     –
+EM       0%  -10%  0/1     –
+India    0%   +8%  1/1 32.0%
+Nasdaq  +3%   -7%  0/1     –
 ```
 Rang = Ø SMA75–125/SMA200–275 (tiefster = Flop)
 Rebnd = Ø 42/50/56-Tage-Rendite

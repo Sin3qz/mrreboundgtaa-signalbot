@@ -2,10 +2,10 @@
   "strategy": "MR-Rebound-GTAA (Mean-Reversion, monatlich)",
   "name": "MR-Rebound-GTAA",
   "key": "mrreboundgtaa",
-  "updated": "2026-12-31T01:07:13.045811+01:00",
+  "updated": "2027-01-01T00:55:21.745482+01:00",
   "rebalance": "monthly",
   "rebalanceLabel": "Signal Monatsletzter → Handel 1. Handelstag",
-  "asOf": "2026-12-30",
+  "asOf": "2026-12-31",
   "needsRetry": false,
   "dataWarnings": [],
   "refreshLater": false,
@@ -39,10 +39,10 @@
       "before": null
     }
   },
-  "decisionDate": "2026-11-30",
-  "tradeDate": "2026-12-01",
-  "nextDecision": "2026-12-31",
-  "nextRebalance": "2027-01-04",
+  "decisionDate": "2026-12-31",
+  "tradeDate": "2027-01-04",
+  "nextDecision": "2027-01-29",
+  "nextRebalance": "2027-02-01",
   "changedToday": false,
   "changeType": null,
   "monthlyNotifyToday": false,
@@ -59,7 +59,7 @@
     {
       "asset": "INDIA",
       "display": "India",
-      "weight": 0.3258,
+      "weight": 0.3196,
       "leverage": 3,
       "product": "Leverage Shares 3x Long India (INDA)",
       "isin": "XS2595675302"
@@ -69,32 +69,32 @@
     "NASDAQ100": {
       "display": "Nasdaq 100",
       "leverage": 3,
-      "rankValue": 0.029402,
-      "rebound": -0.078529,
+      "rankValue": 0.028371,
+      "rebound": -0.074806,
       "gates": 0,
       "target": 0.0
     },
     "EM": {
       "display": "Emerging Markets",
       "leverage": 3,
-      "rankValue": 0.000444,
-      "rebound": -0.110007,
+      "rankValue": -0.000977,
+      "rebound": -0.098091,
       "gates": 0,
       "target": 0.0
     },
     "INDIA": {
       "display": "India",
       "leverage": 3,
-      "rankValue": 0.00215,
-      "rebound": 0.089318,
+      "rankValue": 0.002636,
+      "rebound": 0.080641,
       "gates": 1,
-      "target": 0.3258
+      "target": 0.3196
     },
     "TLT_LONG": {
       "display": "US-Treasury 7-10y",
       "leverage": 3,
-      "rankValue": -0.024084,
-      "rebound": 0.006635,
+      "rankValue": -0.024158,
+      "rebound": -0.015353,
       "gates": 0,
       "target": 0.0
     }
@@ -111,29 +111,29 @@
     "rows": [
       [
         "3x UST",
-        -0.024084,
-        0.006635,
+        -0.024158,
+        -0.015353,
         "0/1",
         0.0
       ],
       [
         "3x EM",
-        0.000444,
-        -0.110007,
+        -0.000977,
+        -0.098091,
         "0/1",
         0.0
       ],
       [
         "3x India",
-        0.00215,
-        0.089318,
+        0.002636,
+        0.080641,
         "1/1",
-        0.3258
+        0.3196
       ],
       [
         "3x Nasdaq",
-        0.029402,
-        -0.078529,
+        0.028371,
+        -0.074806,
         "0/1",
         0.0
       ]
@@ -150,11 +150,6 @@
     "span": "letzte 120 Monatsentscheidungen",
     "what": "welches gehaltene Asset auf Platz 3 von 3 lag (schwächster SMA-Rang = Flop)",
     "items": [
-      {
-        "date": "2016-12-30",
-        "lead": "NASDAQ100",
-        "allocation": "NASDAQ100:0.198"
-      },
       {
         "date": "2017-01-31",
         "lead": "INDIA",
@@ -749,32 +744,37 @@
         "date": "2026-11-30",
         "lead": "INDIA",
         "allocation": "INDIA:0.3258"
+      },
+      {
+        "date": "2026-12-31",
+        "lead": "INDIA",
+        "allocation": "INDIA:0.3196"
       }
     ]
   },
   "freshness": {
     "QQQ": {
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "fresh": true
     },
     "^NDX": {
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "fresh": true
     },
     "INDA": {
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "fresh": true
     },
     "^BSESN": {
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "fresh": true
     },
     "EEM": {
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "fresh": true
     },
     "TLT": {
-      "last": "2026-12-30",
+      "last": "2026-12-31",
       "fresh": true
     }
   },
